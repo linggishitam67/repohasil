@@ -1,0 +1,76 @@
+{
+  "project_info": {
+    "project_number": "491268910114",
+    "project_id": "zerokan-63ddc",
+    "storage_bucket": "zerokan-63ddc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:491268910114:android:b28b9a634e432e932fae7b",
+        "android_client_info": {
+          "package_name": "com.example.zerokan"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "491268910114-7i11f1baiun1etau0ir0rke8re1aq90s.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD9UDJpXrBIie1chZ7bu9GExGae2hg3M-Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "491268910114-7i11f1baiun1etau0ir0rke8re1aq90s.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:491268910114:android:138f09a00461d5772fae7b",
+        "android_client_info": {
+          "package_name": "com.meatyfolks.zerokan"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "491268910114-7fovfh7i0bhr7iiv1umq1jiqinkgr6vk.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.meatyfolks.zerokan",
+            "certificate_hash": "b245c24795b975e98645d86858164ac0d911506a"
+          }
+        },
+        {
+          "client_id": "491268910114-7i11f1baiun1etau0ir0rke8re1aq90s.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD9UDJpXrBIie1chZ7bu9GExGae2hg3M-Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "491268910114-7i11f1baiun1etau0ir0rke8re1aq90s.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
