@@ -1,5 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:logger/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,7 +20,7 @@ class AuthProvider extends ChangeNotifier {
   bool _loading = false;
   bool _memulihkan = false;
   bool _modeDeveloper = false;
-  bool _initialized = false;
+  Future<void>? _googleSignInInitialization;
   String? _pesanError;
 
   User? get user => _user;
@@ -45,14 +45,10 @@ class AuthProvider extends ChangeNotifier {
       }
       notifyListeners();
     });
-    _initGoogleSignIn();
   }
 
-  Future<void> _initGoogleSignIn() async {
-    if (_initialized) return;
-    _initialized = true;
-    await _googleSignIn.initialize();
-    _googleSignIn.attemptLightweightAuthentication();
+  Future<void> _ensureGoogleSignInInitialized() {
+    return _googleSignInInitialization ??= _googleSignIn.initialize();
   }
 
   Future<void> signInWithGoogle() async {
@@ -61,6 +57,7 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
+      await _ensureGoogleSignInInitialized();
       final GoogleSignInAccount googleUser = await _googleSignIn.authenticate();
       final String? idToken = googleUser.authentication.idToken;
 
@@ -91,6 +88,11 @@ class AuthProvider extends ChangeNotifier {
       _logger.e('Kesalahan login: $e');
       _akun = null;
       _pesanError = 'Login dibatalkan atau gagal.';
+      try {
+        await _googleSignIn.signOut();
+      } catch (signOutError) {
+        _logger.w('Gagal membersihkan sesi Google: $signOutError');
+      }
     } finally {
       _loading = false;
       notifyListeners();

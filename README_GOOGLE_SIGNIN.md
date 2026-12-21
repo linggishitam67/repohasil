@@ -27,9 +27,20 @@ Urutan kerja:
    Jika plugin google-services tidak ditemukan, deklarasikan di android/settings.gradle.kts (blok plugins) dengan apply false.
 8. Database: import ulang db_zerokan.sql, atau jalankan hanya perintah CREATE TABLE tb_users bila db_zerokan sudah ada.
 9. Salin folder api_zerokan (termasuk login.php) ke htdocs. Ubah ip di lib/config/api_config.dart
-   (emulator: 10.0.2.2, HP fisik: IPv4 laptop). Emulator harus image Google Play (API 33 atau 34).
+   (emulator: 10.0.2.2, HP fisik: IPv4 laptop). Emulator harus memakai system image Google Play.
 10. Uji: buka http://IP/api_zerokan/login.php di browser, harus muncul {"status":"error","message":"Token kosong!"}.
     Lalu flutter run, login, cek tabel tb_users terisi.
 
 Catatan alur: ID Token dikirim ke login.php lebih dulu. Jika server menolak atau tidak terjangkau, login dibatalkan dan pesan
 kesalahan tampil di layar login. Jika server menerima, baru sesi Firebase dibuat.
+
+## Fingerprint debug lokal untuk konfigurasi Google Sign-In
+
+Aplikasi Android memakai application ID `com.meatyfolks.zerokan` di Firebase project `zerokan-63ddc`. Build debug pada mesin pengembangan saat ini ditandatangani dengan fingerprint berikut:
+
+- SHA-1: `26:CD:45:F2:DD:69:50:3B:9C:74:53:99:16:43:36:F3:7A:1D:AE:C8`
+- SHA-256: `E2:B2:F5:88:F8:93:D9:F3:A9:4E:46:17:38:91:01:50:00:D3:7F:AC:72:A7:9C:E0:18:55:6F:19:A0:ED:26:C2`
+
+`android/app/google-services.json` lokal saat ini berisi fingerprint Android OAuth yang berbeda. Google Sign-In kemudian gagal setelah akun dipilih dengan `[16] Account reauth failed`. Jangan mengubah nilai `certificate_hash` secara manual: fingerprint harus didaftarkan pada aplikasi Android di Firebase Console, lalu `google-services.json` baru diunduh dari sana dan menggantikan file lokal.
+
+Fingerprint di atas berasal dari `debug.keystore` mesin ini. Mesin pengembang lain atau key release perlu mendaftarkan fingerprint-nya sendiri. SHA fingerprint bukan pengganti konfigurasi OAuth Firebase di server.
