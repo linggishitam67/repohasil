@@ -1,46 +1,54 @@
-Google Sign-In untuk ZeroKan (lanjutan dari zerokan_provider)
+# ZeroKan: langkah Google Sign-In untuk serah-terima
 
-Yang berubah di kode:
-- lib/providers/auth_provider.dart (baru): state login, memakai Provider
-- lib/screens/login_game.dart (baru): layar login
-- lib/main.dart: Firebase.initializeApp, AuthProvider ditambahkan ke MultiProvider, home berganti LoginGame atau DaftarGame sesuai status login
-- lib/screens/daftar_game.dart: menu akun (nama, email, Keluar) di AppBar
-- lib/screens/form_game.dart: nama developer terisi otomatis dari nama akun Google
-- lib/config/api_config.dart: ditambah URL login
-- api_zerokan/login.php (baru) dan tabel tb_users di db_zerokan.sql (baru)
+## Status saat ini
 
-Urutan kerja:
-1. Pasang package: flutter pub add firebase_core firebase_auth google_sign_in provider http logger
-2. Cek package name Android di android/app/build.gradle.kts (applicationId). Bila project dibuat dengan flutter create zerokan,
-   isinya com.example.zerokan. Nama ini harus sama persis dengan yang didaftarkan di Firebase.
-3. Ambil SHA-1: cd android lalu ./gradlew signingReport, salin nilai SHA1.
-4. Firebase Console: buat project (misal ZeroKan Project), Add app Android dengan package name di atas, unduh google-services.json
-   ke android/app/. Add fingerprint (tempel SHA-1). Authentication > Google > Enable, Project public name: ZeroKan, pilih support email, Save.
-   Unduh ulang google-services.json dan timpa yang lama.
-5. firebase login lalu dart pub global activate flutterfire_cli lalu flutterfire configure. Perintah ini membuat lib/firebase_options.dart
-   yang diimpor oleh main.dart.
-6. AndroidManifest.xml: izin INTERNET dan android:usesCleartextTraffic="true" pada tag application.
-7. android/app/build.gradle.kts: plugin id("com.google.gms.google-services"), minSdk = 23, dan dependency Credential Manager:
-   implementation("androidx.credentials:credentials:1.3.0")
-   implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
-   implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
-   Jika plugin google-services tidak ditemukan, deklarasikan di android/settings.gradle.kts (blok plugins) dengan apply false.
-8. Database: import ulang db_zerokan.sql, atau jalankan hanya perintah CREATE TABLE tb_users bila db_zerokan sudah ada.
-9. Salin folder api_zerokan (termasuk login.php) ke htdocs. Ubah ip di lib/config/api_config.dart
-   (emulator: 10.0.2.2, HP fisik: IPv4 laptop). Emulator harus memakai system image Google Play.
-10. Uji: buka http://IP/api_zerokan/login.php di browser, harus muncul {"status":"error","message":"Token kosong!"}.
-    Lalu flutter run, login, cek tabel tb_users terisi.
+APK debug berhasil dibangun dan dijalankan di emulator Android 17. Login Google masih memerlukan pembaruan konfigurasi OAuth Firebase. Log Android menunjukkan `UNREGISTERED_ON_API_CONSOLE`: package aplikasi dan SHA-1 sertifikat yang dipakai build belum terdaftar sebagai pasangan yang sama di Google/Firebase.
 
-Catatan alur: ID Token dikirim ke login.php lebih dulu. Jika server menolak atau tidak terjangkau, login dibatalkan dan pesan
-kesalahan tampil di layar login. Jika server menerima, baru sesi Firebase dibuat.
+Menambah fingerprint di README saja tidak mengubah konfigurasi OAuth. Pemilik Firebase perlu mendaftarkannya di Firebase Console, lalu mengganti file konfigurasi lokal dengan hasil unduhan dari Console.
 
-## Fingerprint debug lokal untuk konfigurasi Google Sign-In
+## File dan nilai yang dipakai
 
-Aplikasi Android memakai application ID `com.meatyfolks.zerokan` di Firebase project `zerokan-63ddc`. Build debug pada mesin pengembangan saat ini ditandatangani dengan fingerprint berikut:
+- Firebase project: `zerokan-63ddc`
+- Android application ID: `com.meatyfolks.zerokan`
+- File yang perlu diganti setelah konfigurasi Firebase diperbarui: `android/app/google-services.json`
+
+Fingerprint debug pada komputer pengembang yang dipakai saat uji:
 
 - SHA-1: `26:CD:45:F2:DD:69:50:3B:9C:74:53:99:16:43:36:F3:7A:1D:AE:C8`
 - SHA-256: `E2:B2:F5:88:F8:93:D9:F3:A9:4E:46:17:38:91:01:50:00:D3:7F:AC:72:A7:9C:E0:18:55:6F:19:A0:ED:26:C2`
 
-`android/app/google-services.json` lokal saat ini berisi fingerprint Android OAuth yang berbeda. Google Sign-In kemudian gagal setelah akun dipilih dengan `[16] Account reauth failed`. Jangan mengubah nilai `certificate_hash` secara manual: fingerprint harus didaftarkan pada aplikasi Android di Firebase Console, lalu `google-services.json` baru diunduh dari sana dan menggantikan file lokal.
+> Gunakan nilai di atas hanya jika build ditandatangani dengan debug keystore komputer pengembang ini. Saat client menjalankan repo dengan Android Studio di komputer lain, biasanya debug keystore-nya berbeda. Daftarkan fingerprint dari komputer client seperti langkah berikut. Jangan mengirim file keystore atau kata sandinya.
 
-Fingerprint di atas berasal dari `debug.keystore` mesin ini. Mesin pengembang lain atau key release perlu mendaftarkan fingerprint-nya sendiri. SHA fingerprint bukan pengganti konfigurasi OAuth Firebase di server.
+## Langkah pemilik Firebase
+
+1. Jika client memakai debug keystore komputer sendiri, buka PowerShell di folder project dan jalankan:
+
+   ```powershell
+   cd android
+   .\gradlew.bat signingReport
+   ```
+
+   Salin SHA-1 dan SHA-256 dari bagian variant `debug`. Jika nanti membuat release dengan key lain, ambil fingerprint release juga.
+
+2. Buka Firebase Console dan pilih project `zerokan-63ddc`.
+3. Buka **Project settings** → **Your apps** → pilih aplikasi Android dengan package `com.meatyfolks.zerokan`.
+4. Pada **SHA certificate fingerprints**, tambahkan SHA-1 yang cocok dengan key penanda build. Tambahkan SHA-256 juga.
+5. Di **Authentication** → **Sign-in method**, pastikan provider **Google** aktif.
+6. Unduh `google-services.json` terbaru dari halaman aplikasi Android tersebut.
+7. Di salinan repo lokal, ganti file `android/app/google-services.json` dengan hasil unduhan. Jangan mengedit nilai `certificate_hash` secara manual.
+
+## Build dan uji setelah file diganti
+
+Jalankan dari folder utama project:
+
+```powershell
+flutter clean
+flutter pub get
+flutter run
+```
+
+Pilih emulator dengan system image Google Play. Login Google baru bisa diuji setelah build baru memakai `google-services.json` yang sudah diperbarui. Jika masih gagal, simpan log Android tepat sebelum `Account reauth failed`; pesan seperti `UNREGISTERED_ON_API_CONSOLE` berarti package/SHA belum cocok di konfigurasi Google.
+
+## Backend merupakan pengaturan terpisah
+
+Google Sign-In harus berhasil terlebih dahulu agar aplikasi bisa mengirim ID token ke backend. URL backend saat ini ada di `lib/config/api_config.dart` dan bernilai `192.168.100.16`. Jika host backend client berbeda, sesuaikan alamat itu setelah login Google lolos. Untuk backend XAMPP di komputer yang sama dengan emulator gunakan `10.0.2.2`; untuk HP fisik gunakan IP LAN komputer host.
